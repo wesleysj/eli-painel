@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Newsletter do Eli · Painel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312163A'/%3E%3Cpath d='M24 18l24 14-24 14z' fill='%232E90F5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060911;--bg2:#0B0F24;--card:#12163A;--card2:#181D4A;--line:#262C5E;
+  --txt:#F4F6FB;--txt2:#B8BFD9;--txt3:#7C84A8;
+  --azul:#2E90F5;--azul2:#8FC4FA;--verde:#34D399;--amarelo:#FBBF24;--vermelho:#F87171;--roxo:#A78BFA;
+  --raio:10px;--fonte:'Inter',system-ui,-apple-system,sans-serif;
+}
+html,body{height:100%}
+body{font-family:var(--fonte);background:var(--bg);color:var(--txt);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--azul2)}
+:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+.hidden{display:none!important}
+
+/* Login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 50% -10%,#1a2160 0%,var(--bg) 60%)}
+.login-card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:36px 32px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.login-card img{display:block;width:120px;margin:0 auto 18px}
+.login-card h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px;letter-spacing:.02em;text-align:center}
+.login-card p{color:var(--txt3);text-align:center;font-size:14px;margin:4px 0 24px}
+.campo{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.campo label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--txt3)}
+.input{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:11px 12px;transition:border-color .15s}
+.input:focus{border-color:var(--azul);outline:none}
+textarea.input{resize:vertical;min-height:84px;line-height:1.55}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px;transition:background .15s,opacity .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-pri{background:var(--azul);color:#04101F}
+.btn-pri:hover:not([disabled]){background:#4AA0F7}
+.btn-sec{background:var(--card2);border:1px solid var(--line)}
+.btn-sec:hover{background:#20265C}
+.btn-ok{background:var(--verde);color:#052016}
+.btn-perigo{background:transparent;border:1px solid #5b2a3a;color:var(--vermelho)}
+.btn-perigo:hover{background:#2a1220}
+.erro-msg{color:var(--vermelho);font-size:13px;min-height:20px;margin-top:8px;text-align:center}
+.lembrar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt2);margin:4px 0 18px}
+
+/* Topo */
+header.topo{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px clamp(16px,3vw,32px);background:rgba(6,9,17,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.topo img{width:72px}
+header.topo .titulo{font-weight:700;font-size:15px}
+header.topo .titulo small{display:block;font-weight:500;color:var(--txt3);font-size:12px}
+.sync{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--txt3)}
+.ponto{width:8px;height:8px;border-radius:50%;background:var(--verde);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulso 2s infinite}
+.ponto.off{background:var(--vermelho);animation:none}
+.ponto.carregando{background:var(--amarelo)}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(52,211,153,.5)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+
+main{max-width:1180px;margin:0 auto;padding:24px clamp(16px,3vw,32px) 80px}
+
+/* Próximo envio */
+.proximo{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;background:linear-gradient(135deg,#16206a 0%,var(--card) 60%);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:24px}
+.proximo .capa{width:96px;aspect-ratio:3/4;border-radius:8px;object-fit:cover;background:var(--bg2)}
+.proximo .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--azul2);font-weight:600}
+.proximo h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(22px,3vw,30px);line-height:1.1;margin:4px 0 6px}
+.proximo .meta{color:var(--txt2);font-size:14px}
+.contagem{text-align:right}
+.contagem b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:30px;line-height:1}
+.contagem span{font-size:12px;color:var(--txt3)}
+
+/* Abas */
+.abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.aba{padding:10px 14px;font-weight:600;font-size:14px;color:var(--txt3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.aba:hover{color:var(--txt2)}
+.aba[aria-selected="true"]{color:var(--txt);border-color:var(--azul)}
+.aba .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--card2);font-size:12px;color:var(--txt2)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.filtros .input{max-width:280px;padding:8px 12px}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--txt2)}
+.chip[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#04101F;font-weight:600}
+.ajuda{color:var(--txt3);font-size:13px;margin:-6px 0 16px}
+
+/* Lista */
+.lista{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--raio);padding:12px 14px;text-align:left;width:100%;transition:border-color .15s,background .15s}
+.item:hover{border-color:#3a428a;background:#151a45}
+.item .mini{width:64px;aspect-ratio:3/4;border-radius:6px;object-fit:cover;background:var(--bg2);display:grid;place-items:center;color:var(--txt3);font-size:22px}
+.item .t{font-weight:600;line-height:1.35}
+.item .s{color:var(--txt3);font-size:13px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .lado{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px;color:var(--txt3);white-space:nowrap}
+.semana{font-family:Anton,Impact,sans-serif;font-size:13px;letter-spacing:.06em;color:var(--azul2);margin-right:8px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--card2);color:var(--txt2);border:1px solid var(--line)}
+.pill.verde{background:#0d2e25;color:var(--verde);border-color:#145a45}
+.pill.azul{background:#0e2547;color:var(--azul2);border-color:#1d4b85}
+.pill.amarelo{background:#33270a;color:var(--amarelo);border-color:#6b5110}
+.pill.vermelho{background:#2e1218;color:var(--vermelho);border-color:#6b2533}
+.pill.roxo{background:#221a45;color:var(--roxo);border-color:#463a85}
+.vazio{padding:48px 16px;text-align:center;color:var(--txt3);border:1px dashed var(--line);border-radius:var(--raio)}
+.mais{margin:14px auto 0;display:block}
+
+/* Editor */
+.editor-fundo{position:fixed;inset:0;z-index:40;background:rgba(3,5,12,.7);backdrop-filter:blur(3px);display:flex;justify-content:flex-end}
+.editor{width:min(1180px,100%);height:100%;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;animation:entra .2s ease-out}
+@keyframes entra{from{transform:translateX(30px);opacity:.4}to{transform:none;opacity:1}}
+.editor-topo{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.editor-topo h3{font-size:16px}
+.editor-topo .acoes{margin-left:auto;display:flex;gap:8px;align-items:center}
+.fechar{font-size:22px;line-height:1;padding:4px 8px;color:var(--txt3)}
+.editor-corpo{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0}
+.form{overflow:auto;padding:20px}
+.previa{border-left:1px solid var(--line);background:#03050b;display:flex;flex-direction:column;min-height:0}
+.previa-topo{padding:10px 16px;font-size:12px;color:var(--txt3);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.previa iframe{flex:1;width:100%;border:0;background:#060911}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.secao{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--azul2);margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+.secao:first-child{margin-top:0;padding-top:0;border-top:0}
+.cont{font-size:11px;color:var(--txt3);text-align:right}
+.cont.passou{color:var(--amarelo)}
+.aviso{background:#33270a;border:1px solid #6b5110;color:#fde7a8;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.aviso.erro{background:#2e1218;border-color:#6b2533;color:#fecaca}
+.info-video{display:grid;grid-template-columns:90px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--raio);padding:12px;margin-bottom:6px}
+.info-video img,.info-video .mini{width:90px;aspect-ratio:3/4;border-radius:6px;object-fit:cover;background:var(--bg2)}
+.info-video p{font-size:13px;color:var(--txt2)}
+.info-video details{margin-top:6px;font-size:13px;color:var(--txt3)}
+.sujo{font-size:12px;color:var(--amarelo)}
+
+/* Toast */
+#toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:8px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:sobe .2s ease-out}
+.toast.ok{border-color:#145a45}.toast.erro{border-color:#6b2533}
+@keyframes sobe{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+@media (max-width:900px){
+  .editor-corpo{grid-template-columns:1fr;overflow:auto}
+  .form{overflow:visible}
+  .previa{border-left:0;border-top:1px solid var(--line);min-height:720px}
+  .grade{grid-template-columns:1fr 1fr}
+}
+@media (max-width:620px){
+  .proximo{grid-template-columns:72px 1fr}.proximo .capa{width:72px}
+  .contagem{grid-column:1/-1;text-align:left}
+  .item{grid-template-columns:48px 1fr}.item .mini{width:48px}
+  .item .lado{grid-column:2;flex-direction:row;align-items:center}
+  header.topo{gap:10px}
+  header.topo img{width:48px}
+  header.topo .titulo{font-size:14px}
+  header.topo .titulo small,#sync-txt{display:none}
+  .editor-topo{flex-wrap:wrap}
+  .editor-topo .acoes{margin-left:0;width:100%}
+  .editor-topo .acoes .btn{flex:1;padding:10px 8px}
+}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<section id="login" aria-labelledby="login-titulo">
+  <form class="login-card" id="form-login" autocomplete="on">
+    <img src="https://assets.cdn.filesafe.space/1RmA4SsWSjPg1ATeWh1l/media/68eaaba0f5fad2464db7c804.png" alt="Eli Nascimento">
+    <h1 id="login-titulo">Newsletter semanal</h1>
+    <p>Painel de acompanhamento dos e-mails</p>
+    <div class="campo"><label for="u">Usuário</label><input class="input" id="u" name="username" autocomplete="username" required></div>
+    <div class="campo"><label for="p">Senha</label><input class="input" id="p" name="password" type="password" autocomplete="current-password" required></div>
+    <label class="lembrar"><input type="checkbox" id="lembrar" checked> Manter conectado neste aparelho</label>
+    <button class="btn btn-pri" style="width:100%" id="btn-entrar">Entrar</button>
+    <div class="erro-msg" id="login-erro" role="alert"></div>
+  </form>
+</section>
+
+<!-- App -->
+<div id="app" class="hidden">
+  <header class="topo">
+    <img src="https://assets.cdn.filesafe.space/1RmA4SsWSjPg1ATeWh1l/media/68eaaba0f5fad2464db7c804.png" alt="Eli Nascimento">
+    <div class="titulo">Newsletter semanal<small>Toda segunda, 8h (Arizona) · prévia no domingo</small></div>
+    <div class="sync" aria-live="polite"><span class="ponto" id="ponto"></span><span id="sync-txt">Conectando…</span></div>
+    <button class="btn btn-sec" id="btn-atualizar" title="Atualizar agora">↻</button>
+    <button class="btn btn-sec" id="btn-sair">Sair</button>
+  </header>
+
+  <main>
+    <section class="proximo" id="proximo" aria-label="Próximo envio"></section>
+
+    <nav class="abas" role="tablist" id="abas">
+      <button class="aba" role="tab" data-aba="programados" aria-selected="true">Programados<span class="n" id="n-programados">0</span></button>
+      <button class="aba" role="tab" data-aba="fila" aria-selected="false">Fila de vídeos<span class="n" id="n-fila">0</span></button>
+      <button class="aba" role="tab" data-aba="enviados" aria-selected="false">Enviados<span class="n" id="n-enviados">0</span></button>
+      <button class="aba" role="tab" data-aba="todos" aria-selected="false">Todos os vídeos<span class="n" id="n-todos">0</span></button>
+    </nav>
+    <p class="ajuda" id="ajuda"></p>
+    <div class="filtros" id="filtros"></div>
+    <div class="lista" id="lista" aria-live="polite"></div>
+    <button class="btn btn-sec mais hidden" id="btn-mais">Mostrar mais</button>
+  </main>
+</div>
+
+<!-- Editor -->
+<div class="editor-fundo hidden" id="editor-fundo">
+  <section class="editor" role="dialog" aria-modal="true" aria-labelledby="ed-titulo">
+    <div class="editor-topo">
+      <button class="fechar" id="ed-fechar" aria-label="Fechar">×</button>
+      <h3 id="ed-titulo">Editar e-mail</h3>
+      <span class="sujo hidden" id="ed-sujo">● alterações não salvas</span>
+      <div class="acoes">
+        <button class="btn btn-perigo" id="ed-descartar-envio" title="Não enviar este e-mail">Descartar envio</button>
+        <button class="btn btn-ok" id="ed-aprovar">Aprovar</button>
+        <button class="btn btn-pri" id="ed-salvar" disabled>Salvar</button>
+      </div>
+    </div>
+    <div class="editor-corpo">
+      <form class="form" id="ed-form" onsubmit="return false"></form>
+      <div class="previa">
+        <div class="previa-topo"><span id="pv-assunto">Assunto</span><span>Prévia do e-mail</span></div>
+        <iframe id="pv" title="Prévia do e-mail" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toasts" aria-live="assertive"></div>
+
+<script>
+'use strict';
+// ====== Configuração ======
+const API = 'https://n8n.srv815387.hstgr.cloud/webhook/eli-painel';
+const INTERVALO = 15000; // atualização automática (ms)
+const LOGO = 'https://assets.cdn.filesafe.space/1RmA4SsWSjPg1ATeWh1l/media/68eaaba0f5fad2464db7c804.png';
+const STATUS = ['Não avaliado', 'Na fila', 'Copy em produção', 'Copy pronta', 'Aprovado', 'Agendado', 'Enviando', 'Enviado', 'Erro no envio', 'Descartado'];
+const COR_STATUS = { 'Na fila': 'roxo', 'Copy em produção': 'amarelo', 'Copy pronta': 'azul', 'Aprovado': 'verde', 'Agendado': 'verde', 'Enviando': 'amarelo', 'Enviado': 'verde', 'Erro no envio': 'vermelho', 'Descartado': 'vermelho' };
+const LIMITES = { assunto: 45, preheader: 90, headline: 40, abaixo: 50 };
+const ABERTOS = ['Copy em produção', 'Copy pronta', 'Aprovado', 'Agendado', 'Enviando', 'Erro no envio'];
+
+// ====== Estado ======
+const state = {
+  cred: null, linhas: [], porRow: new Map(), ultima: 0, online: true,
+  aba: 'programados', filtro: 'Sim', busca: '', limite: 60,
+  editando: null, // { row, original: {...}, campos: {...} }
+  timer: null, carregando: false
+};
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// ====== API ======
+async function api(corpo) {
+  const r = await fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, // evita preflight CORS
+    body: JSON.stringify({ ...corpo, user: state.cred.user, pass: state.cred.pass })
+  });
+  let dados = {};
+  try { dados = await r.json(); } catch { /* resposta vazia */ }
+  if (r.status === 401) { sair('Sua sessão expirou. Entre de novo.'); throw new Error('401'); }
+  return { status: r.status, ...dados };
+}
+
+// ====== Login ======
+$('#form-login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#btn-entrar');
+  btn.disabled = true; btn.textContent = 'Entrando…'; $('#login-erro').textContent = '';
+  state.cred = { user: $('#u').value.trim(), pass: $('#p').value };
+  try {
+    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ acao: 'listar', ...state.cred }) });
+    const dados = await res.json().catch(() => ({}));
+    if (!res.ok || !dados.ok) throw new Error(dados.erro || 'Não foi possível entrar.');
+    const guardar = $('#lembrar').checked ? localStorage : sessionStorage;
+    guardar.setItem('eli-painel', JSON.stringify(state.cred));
+    iniciar(dados);
+  } catch (err) {
+    $('#login-erro').textContent = err.message === 'Failed to fetch' ? 'Sem conexão com o servidor.' : err.message;
+    state.cred = null;
+  } finally { btn.disabled = false; btn.textContent = 'Entrar'; }
+});
+
+function sair(msg) {
+  localStorage.removeItem('eli-painel'); sessionStorage.removeItem('eli-painel');
+  clearInterval(state.timer); state.cred = null; fecharEditor(true);
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+  $('#p').value = ''; $('#login-erro').textContent = msg || '';
+}
+$('#btn-sair').addEventListener('click', () => sair());
+
+function iniciar(dados) {
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  if (dados) aplicarDados(dados);
+  else carregar();
+  clearInterval(state.timer);
+  state.timer = setInterval(() => { if (!document.hidden) carregar(); }, INTERVALO);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.cred && Date.now() - state.ultima > 5000) carregar(); });
+$('#btn-atualizar').addEventListener('click', () => carregar(true));
+
+// ====== Dados ======
+async function carregar(manual) {
+  if (state.carregando || !state.cred) return;
+  state.carregando = true; marcarSync('carregando');
+  try {
+    const d = await api({ acao: 'listar' });
+    if (!d.ok) throw new Error(d.erro || 'Erro ao carregar');
+    aplicarDados(d);
+    if (manual) toast('Atualizado.', 'ok');
+  } catch (err) {
+    if (err.message !== '401') { state.online = false; marcarSync(); }
+  } finally { state.carregando = false; }
+}
+
+function aplicarDados(d) {
+  state.linhas = d.linhas || [];
+  state.porRow = new Map(state.linhas.map((l) => [l.row, l]));
+  state.ultima = Date.now(); state.online = true;
+  marcarSync(); render();
+  if (state.editando) sincronizarEditor();
+}
+
+function marcarSync(modo) {
+  const p = $('#ponto');
+  p.className = 'ponto' + (modo === 'carregando' ? ' carregando' : state.online ? '' : ' off');
+  if (modo === 'carregando') return;
+  $('#sync-txt').textContent = state.online ? 'Ao vivo · ' + tempoRel(state.ultima) : 'Sem conexão · tentando de novo';
+}
+setInterval(() => { if (state.cred && state.ultima) marcarSync(); }, 5000);
+
+function tempoRel(t) {
+  const s = Math.round((Date.now() - t) / 1000);
+  if (s < 10) return 'atualizado agora';
+  if (s < 60) return `atualizado há ${s}s`;
+  return `atualizado há ${Math.round(s / 60)} min`;
+}
+
+// datas dd/mm/aaaa <-> aaaa-mm-dd
+const isoDe = (br) => { const p = String(br || '').split('/'); return p.length === 3 ? `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}` : ''; };
+const brDe = (iso) => { const p = String(iso || '').split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ''; };
+const hojeAZ = () => new Date(Date.now() - 7 * 3600e3).toISOString().slice(0, 10);
+
+// ====== Grupos ======
+function grupos() {
+  const L = state.linhas;
+  const programados = L.filter((l) => ABERTOS.includes(l.status) && (l.semana || l.data))
+    .sort((a, b) => (Number(a.semana) || 999) - (Number(b.semana) || 999) || isoDe(a.data).localeCompare(isoDe(b.data)));
+  const fila = L.filter((l) => l.elegivel === 'Sim' && (l.status === 'Na fila' || l.status === '' || l.status === 'Não avaliado'))
+    .sort((a, b) => (Number(a.prioridade) || 3) - (Number(b.prioridade) || 3) || isoDe(b.dataPost).localeCompare(isoDe(a.dataPost)));
+  const enviados = L.filter((l) => l.status === 'Enviado' || l.enviadoEm)
+    .sort((a, b) => (Number(b.semana) || 0) - (Number(a.semana) || 0));
+  return { programados, fila, enviados, todos: L };
+}
+
+function proximoEnvio(g) {
+  const hoje = hojeAZ();
+  const cands = g.programados.filter((l) => !l.enviadoEm && ['Copy pronta', 'Aprovado', 'Agendado'].includes(l.status) && isoDe(l.data) >= hoje);
+  return cands[0] || null;
+}
+
+// ====== Render ======
+function render() {
+  const g = grupos();
+  for (const k of Object.keys(g)) $('#n-' + k).textContent = g[k].length;
+  renderProximo(proximoEnvio(g));
+  renderFiltros();
+  const ajudas = {
+    programados: 'E-mails com texto pronto e semana definida. Clique para revisar, editar ou descartar antes do envio.',
+    fila: 'Vídeos aprovados para a campanha que ainda não têm e-mail. Todo domingo a IA escreve o próximo, por ordem de prioridade.',
+    enviados: 'Histórico do que já saiu.',
+    todos: 'Todos os vídeos coletados do Instagram. Marque “Elegível = Sim” para colocar um vídeo na fila.'
+  };
+  $('#ajuda').textContent = ajudas[state.aba];
+
+  let itens = g[state.aba];
+  if (state.aba === 'todos') {
+    if (state.filtro !== 'Todos') itens = itens.filter((l) => (state.filtro === 'Sem avaliação' ? !l.elegivel : l.elegivel === state.filtro));
+    if (state.busca) {
+      const q = state.busca.toLowerCase();
+      itens = itens.filter((l) => [l.legenda, l.assunto, l.tema, l.headline, l.post].join(' ').toLowerCase().includes(q));
+    }
+    itens = [...itens].sort((a, b) => isoDe(b.dataPost).localeCompare(isoDe(a.dataPost)));
+  }
+  const total = itens.length;
+  itens = itens.slice(0, state.limite);
+  $('#btn-mais').classList.toggle('hidden', total <= state.limite);
+
+  $('#lista').innerHTML = itens.length ? itens.map(itemHTML).join('') : `<div class="vazio">Nada por aqui.</div>`;
+}
+
+function itemHTML(l) {
+  const titulo = l.assunto || l.tema || (l.legenda || '').split('\n')[0] || l.arquivo;
+  const sub = l.assunto ? l.headline || l.preheader : (l.descricao || l.legenda || '').slice(0, 220);
+  const mini = l.capa ? `<img class="mini" src="${esc(l.capa)}" alt="" loading="lazy">` : `<div class="mini" aria-hidden="true">▶</div>`;
+  const sem = l.semana ? `<span class="semana">SEMANA ${esc(l.semana)}</span>` : '';
+  const data = l.data ? `Envio ${esc(l.data)}` : l.dataPost ? `Post ${esc(l.dataPost)}` : '';
+  const extra = l.enviados ? ` · ${esc(l.enviados)} enviados` : '';
+  const eleg = !l.status && l.elegivel ? `<span class="pill">${esc(l.elegivel)}</span>` : '';
+  return `<button class="item" data-row="${l.row}">${mini}
+    <div><div class="t">${sem}${esc(titulo)}</div><div class="s">${esc(sub)}</div></div>
+    <div class="lado">${l.status ? `<span class="pill ${COR_STATUS[l.status] || ''}">${esc(l.status)}</span>` : eleg}<span>${data}${extra}</span></div>
+  </button>`;
+}
+
+function renderProximo(l) {
+  const el = $('#proximo');
+  if (!l) {
+    el.innerHTML = `<div class="capa"></div><div><div class="eyebrow">Próximo envio</div><h2>Nenhum e-mail programado</h2><div class="meta">No domingo às 8h (Arizona) a IA prepara o próximo a partir da fila de vídeos.</div></div>`;
+    return;
+  }
+  const alvo = new Date(isoDe(l.data) + 'T15:00:00Z'); // 8h Arizona = 15h UTC
+  const diff = alvo - Date.now();
+  const dias = Math.floor(diff / 86400e3), horas = Math.floor((diff % 86400e3) / 3600e3);
+  const falta = diff <= 0 ? 'saindo agora' : dias > 0 ? `${dias}d ${horas}h` : `${horas}h ${Math.floor((diff % 3600e3) / 60e3)}min`;
+  el.innerHTML = `${l.capa ? `<img class="capa" src="${esc(l.capa)}" alt="">` : '<div class="capa"></div>'}
+    <div><div class="eyebrow">Próximo envio · Semana ${esc(l.semana)} · ${esc(l.data)} às 8h (Arizona)</div>
+    <h2>${esc(l.assunto)}</h2>
+    <div class="meta"><span class="pill ${COR_STATUS[l.status] || ''}">${esc(l.status)}</span> &nbsp;<a href="#" data-row="${l.row}" class="abrir">Revisar e-mail →</a></div></div>
+    <div class="contagem"><b>${falta}</b><span>para o envio</span></div>`;
+}
+
+function renderFiltros() {
+  const f = $('#filtros');
+  if (state.aba !== 'todos') { f.innerHTML = ''; return; }
+  if (f.dataset.pronto) return;
+  f.dataset.pronto = '1';
+  f.innerHTML = `<input class="input" type="search" id="busca" placeholder="Buscar por legenda, tema, assunto…" aria-label="Buscar">` +
+    ['Sim', 'Talvez', 'Não', 'Sem avaliação', 'Todos'].map((x) => `<button class="chip" data-filtro="${x}" aria-pressed="${state.filtro === x}">${x}</button>`).join('');
+  let t;
+  $('#busca').value = state.busca;
+  $('#busca').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { state.busca = e.target.value.trim(); state.limite = 60; render(); }, 200); });
+}
+
+$('#filtros').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-filtro]'); if (!b) return;
+  state.filtro = b.dataset.filtro; state.limite = 60;
+  $('#filtros').querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c === b));
+  render();
+});
+$('#abas').addEventListener('click', (e) => {
+  const b = e.target.closest('.aba'); if (!b) return;
+  state.aba = b.dataset.aba; state.limite = 60;
+  $('#abas').querySelectorAll('.aba').forEach((a) => a.setAttribute('aria-selected', a === b));
+  if (state.aba !== 'todos') delete $('#filtros').dataset.pronto;
+  render();
+});
+$('#btn-mais').addEventListener('click', () => { state.limite += 60; render(); });
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.item, .abrir'); if (!b) return;
+  e.preventDefault(); abrirEditor(Number(b.dataset.row));
+});
+
+// ====== Editor ======
+const CAMPOS = [
+  { secao: 'Programação' },
+  { k: 'status', label: 'Status', tipo: 'select', opcoes: STATUS },
+  { k: 'semana', label: 'Semana nº', tipo: 'number' },
+  { k: 'data', label: 'Data do envio (segunda)', tipo: 'date' },
+  { k: 'elegivel', label: 'Elegível?', tipo: 'select', opcoes: ['', 'Sim', 'Talvez', 'Não'] },
+  { k: 'prioridade', label: 'Prioridade (1 = alta)', tipo: 'select', opcoes: ['', '1', '2', '3'] },
+  { k: 'tema', label: 'Tema', tipo: 'text' },
+  { secao: 'Texto do e-mail' },
+  { k: 'assunto', label: 'Assunto', tipo: 'text', largo: true },
+  { k: 'preheader', label: 'Pré-cabeçalho (aparece ao lado do assunto)', tipo: 'text', largo: true },
+  { k: 'headline', label: 'Título', tipo: 'text', largo: true },
+  { k: 'corpo', label: 'Corpo (uma linha em branco separa parágrafos)', tipo: 'area', largo: true, linhas: 5 },
+  { k: 'citacao', label: 'Citação do Eli', tipo: 'area', largo: true, linhas: 2 },
+  { k: 'fechamento', label: 'Fechamento', tipo: 'area', largo: true, linhas: 3 },
+  { k: 'botao', label: 'Texto do link', tipo: 'text' },
+  { k: 'abaixo', label: 'Texto abaixo do link', tipo: 'text', largo2: true },
+  { secao: 'Vídeo' },
+  { k: 'link', label: 'Link do reel', tipo: 'text', largo: true },
+  { k: 'capa', label: 'Imagem de capa (URL)', tipo: 'text', largo: true },
+  { k: 'obs', label: 'Observações', tipo: 'area', largo: true, linhas: 2 }
+];
+
+function abrirEditor(row) {
+  const l = state.porRow.get(row); if (!l) return;
+  const original = {}; CAMPOS.forEach((c) => c.k && (original[c.k] = l[c.k] ?? ''));
+  state.editando = { row, original, campos: { ...original }, remotoMudou: false };
+  montarForm(l);
+  $('#editor-fundo').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  atualizarPrevia(); atualizarSujo();
+}
+
+function montarForm(l) {
+  const ed = state.editando;
+  const enviado = l.status === 'Enviado' || !!l.enviadoEm;
+  $('#ed-titulo').textContent = (l.semana ? `Semana ${l.semana} · ` : '') + (l.assunto || 'Vídeo de ' + (l.dataPost || ''));
+  const linkPost = l.post ? `<a href="${esc(l.post)}" target="_blank" rel="noopener">Abrir no Instagram ↗</a>` : '';
+  let html = `<div id="ed-avisos"></div>`;
+  if (enviado) html += `<div class="aviso">Este e-mail já foi enviado em ${esc(l.enviadoEm || '')}${l.enviados ? ` para ${esc(l.enviados)} contatos` : ''}. Alterações aqui não mudam o que já saiu.</div>`;
+  html += `<div class="info-video">${l.capa ? `<img src="${esc(l.capa)}" alt="">` : '<div class="mini"></div>'}<div>
+    <p><b>Post de ${esc(l.dataPost)}</b> · ${esc(l.tipo)} · ${linkPost}</p>
+    <p style="margin-top:4px">${esc((l.legenda || '').slice(0, 200))}</p>
+    ${l.descricao ? `<details><summary>Descrição do vídeo</summary><p style="margin-top:6px">${esc(l.descricao)}</p></details>` : ''}
+    ${l.motivo ? `<details><summary>Por que é (ou não) elegível</summary><p style="margin-top:6px">${esc(l.motivo)}</p></details>` : ''}
+  </div></div>`;
+  let grade = [];
+  const fecharGrade = () => { if (grade.length) { html += `<div class="grade">${grade.join('')}</div>`; grade = []; } };
+  for (const c of CAMPOS) {
+    if (c.secao) { fecharGrade(); html += `<div class="secao">${c.secao}</div>`; continue; }
+    const v = ed.campos[c.k];
+    const id = 'f-' + c.k;
+    let inp;
+    if (c.tipo === 'select') {
+      const ops = c.opcoes.includes(v) ? c.opcoes : [...c.opcoes, v];
+      inp = `<select class="input" id="${id}" data-k="${c.k}">${ops.map((o) => `<option value="${esc(o)}" ${o === v ? 'selected' : ''}>${esc(o || '—')}</option>`).join('')}</select>`;
+    } else if (c.tipo === 'area') {
+      inp = `<textarea class="input" id="${id}" data-k="${c.k}" rows="${c.linhas || 3}">${esc(v)}</textarea>`;
+    } else if (c.tipo === 'date') {
+      inp = `<input class="input" type="date" id="${id}" data-k="${c.k}" value="${esc(isoDe(v))}">`;
+    } else {
+      inp = `<input class="input" type="${c.tipo === 'number' ? 'number' : 'text'}" id="${id}" data-k="${c.k}" value="${esc(v)}">`;
+    }
+    const lim = LIMITES[c.k] ? `<div class="cont" id="c-${c.k}"></div>` : '';
+    const campo = `<div class="campo"><label for="${id}">${c.label}</label>${inp}${lim}</div>`;
+    if (c.largo) { fecharGrade(); html += campo; }
+    else grade.push(campo);
+  }
+  fecharGrade();
+  $('#ed-form').innerHTML = html;
+  Object.keys(LIMITES).forEach(contar);
+}
+
+function contar(k) {
+  const el = $('#c-' + k); if (!el) return;
+  const n = (state.editando.campos[k] || '').length;
+  el.textContent = `${n} / ${LIMITES[k]} caracteres`;
+  el.classList.toggle('passou', n > LIMITES[k]);
+}
+
+$('#ed-form').addEventListener('input', (e) => {
+  const k = e.target.dataset.k; if (!k) return;
+  state.editando.campos[k] = e.target.type === 'date' ? brDe(e.target.value) : e.target.value;
+  contar(k); atualizarSujo(); agendarPrevia();
+});
+$('#ed-form').addEventListener('change', (e) => { if (e.target.tagName === 'SELECT') { atualizarSujo(); agendarPrevia(); } });
+
+function mudancas() {
+  const ed = state.editando; const m = {};
+  for (const k of Object.keys(ed.campos)) if (String(ed.campos[k]).trim() !== String(ed.original[k]).trim()) m[k] = { de: ed.original[k], para: ed.campos[k] };
+  return m;
+}
+function atualizarSujo() {
+  const n = Object.keys(mudancas()).length;
+  $('#ed-salvar').disabled = n === 0;
+  $('#ed-sujo').classList.toggle('hidden', n === 0);
+}
+
+async function salvar(extra) {
+  const ed = state.editando; if (!ed) return;
+  if (extra) Object.assign(ed.campos, extra);
+  const m = mudancas();
+  if (!Object.keys(m).length) return;
+  const btn = $('#ed-salvar'); btn.disabled = true; btn.textContent = 'Salvando…';
+  try {
+    const r = await api({ acao: 'salvar', row: ed.row, mudancas: m });
+    if (r.status === 409) {
+      mostrarAviso(`Outra pessoa alterou ${r.conflitos.join(', ')} enquanto você editava. Seus textos continuam aqui; confira e salve de novo para sobrescrever.`, true);
+      for (const k of r.conflitos) ed.original[k] = r.linha[k] ?? '';
+      return;
+    }
+    if (!r.ok) throw new Error(r.erro || 'Erro ao salvar');
+    state.porRow.set(ed.row, { ...state.porRow.get(ed.row), ...r.linha });
+    const i = state.linhas.findIndex((l) => l.row === ed.row); if (i >= 0) state.linhas[i] = state.porRow.get(ed.row);
+    ed.original = { ...ed.campos };
+    toast('Salvo na planilha.', 'ok');
+    montarForm(state.porRow.get(ed.row)); render();
+    carregar();
+  } catch (err) {
+    if (err.message !== '401') toast(err.message === 'Failed to fetch' ? 'Sem conexão. Tente de novo.' : err.message, 'erro');
+  } finally { btn.textContent = 'Salvar'; atualizarSujo(); }
+}
+$('#ed-salvar').addEventListener('click', () => salvar());
+$('#ed-aprovar').addEventListener('click', () => salvar({ status: 'Aprovado' }));
+$('#ed-descartar-envio').addEventListener('click', () => {
+  if (confirm('Descartar este e-mail? Ele não será enviado.')) salvar({ status: 'Descartado' });
+});
+document.addEventListener('keydown', (e) => {
+  if (!state.editando) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); salvar(); }
+  if (e.key === 'Escape') fecharEditor();
+});
+$('#ed-fechar').addEventListener('click', () => fecharEditor());
+$('#editor-fundo').addEventListener('click', (e) => { if (e.target.id === 'editor-fundo') fecharEditor(); });
+
+function fecharEditor(forcar) {
+  if (!state.editando) return;
+  if (!forcar && Object.keys(mudancas()).length && !confirm('Há alterações não salvas. Fechar mesmo assim?')) return;
+  state.editando = null;
+  $('#editor-fundo').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function mostrarAviso(msg, erro) {
+  const box = $('#ed-avisos'); if (!box) return;
+  box.innerHTML = `<div class="aviso ${erro ? 'erro' : ''}"><span>${esc(msg)}</span></div>`;
+}
+
+// Atualização ao vivo enquanto o editor está aberto
+function sincronizarEditor() {
+  const ed = state.editando; const l = state.porRow.get(ed.row); if (!l) return;
+  const mudouRemoto = Object.keys(ed.original).filter((k) => String(l[k] ?? '').trim() !== String(ed.original[k]).trim());
+  if (!mudouRemoto.length) return;
+  const sujos = Object.keys(mudancas());
+  if (!sujos.length) {
+    abrirEditorPreservando(l);
+    toast('Esta linha foi atualizada por outra pessoa.');
+  } else {
+    mostrarAviso('Outra pessoa alterou esta linha agora. Ao salvar, você verá o que mudou.', false);
+  }
+}
+function abrirEditorPreservando(l) {
+  const ed = state.editando;
+  CAMPOS.forEach((c) => c.k && (ed.original[c.k] = l[c.k] ?? ''));
+  ed.campos = { ...ed.original };
+  montarForm(l); atualizarPrevia(); atualizarSujo();
+}
+
+// ====== Prévia do e-mail (mesmo modelo do envio) ======
+let tPrevia;
+function agendarPrevia() { clearTimeout(tPrevia); tPrevia = setTimeout(atualizarPrevia, 250); }
+function atualizarPrevia() {
+  const d = state.editando?.campos; if (!d) return;
+  const l = state.porRow.get(state.editando.row) || {};
+  $('#pv-assunto').innerHTML = `<b>${esc(d.assunto || '(sem assunto)')}</b> — ${esc(d.preheader)}`;
+  $('#pv').srcdoc = montarEmail({ ...d, link: d.link || l.post });
+}
+function montarEmail(d) {
+  const paras = (s) => String(s || '').split(/\n+/).filter((p) => p.trim()).map((p) => `<p class="body-text">${esc(p.trim())}</p>`).join('');
+  const css = 'body,table,td{margin:0;padding:0;}img{border:0;outline:none;text-decoration:none;}table{border-collapse:collapse !important;}body{background:#060911;}a{color:#2E90F5;}.eyebrow{font-family:Inter,Arial,sans-serif;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#8FC4FA;font-weight:600;padding:0 32px;}h1.headline{font-family:Anton,Arial,sans-serif;font-weight:400;font-size:36px;line-height:1.08;color:#F4F6FB;margin:14px 0 18px 0;padding:0 32px;}p.body-text{font-family:Inter,Arial,sans-serif;font-size:16px;line-height:1.6;color:#B8BFD9;margin:0 0 20px 0;padding:0 32px;}blockquote.quote{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:22px;line-height:1.4;color:#8FC4FA;border-left:3px solid #2E90F5;margin:0 32px 24px 32px;padding:4px 0 4px 18px;}.cta-cell{padding:8px 32px 34px 32px;}.cta-btn{font-family:Inter,Arial,sans-serif;font-size:15px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#060911 !important;background:#2E90F5;border-radius:4px;text-decoration:none;display:inline-block;padding:16px 30px;}.cta-sub{font-family:Inter,Arial,sans-serif;font-size:12px;color:#6B7280;margin:12px 0 0 0;}.sign-off{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:18px;color:#B8BFD9;padding:0 32px 32px 32px;margin:0;}.footer-text{font-family:Inter,Arial,sans-serif;font-size:11px;line-height:1.6;color:#6B7280;text-align:center;padding:24px;}@media only screen and (max-width:600px){h1.headline{font-size:28px !important;}.eyebrow,p.body-text,.cta-cell,.sign-off{padding-left:22px !important;padding-right:22px !important;}blockquote.quote{margin-left:22px !important;margin-right:22px !important;}}';
+  const cit = String(d.citacao || '').replace(/^["“]+|["”]+$/g, '');
+  const rotulo = esc(d.botao || 'Watch the video');
+  const sub = d.abaixo ? `<div class="cta-sub">${esc(d.abaixo)}</div>` : '';
+  const link = esc(d.link || '#');
+  const cta = d.capa
+    ? `<tr><td align="center" style="padding:8px 32px 12px 32px;"><a href="${link}" target="_blank" style="text-decoration:none;"><img src="${esc(d.capa)}" width="360" alt="${rotulo}" style="display:block;width:360px;max-width:100%;height:auto;border:0;border-radius:6px;"></a></td></tr><tr><td align="center" style="padding:0 32px 34px 32px;"><a href="${link}" target="_blank" style="font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#2E90F5;text-decoration:none;">${rotulo} &rarr;</a>${sub}</td></tr>`
+    : `<tr><td class="cta-cell"><a href="${link}" target="_blank" class="cta-btn">${rotulo}</a>${sub}</td></tr>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${css}</style></head><body style="margin:0;padding:0;background:#060911;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#060911;"><tr><td align="center" style="padding:32px 16px;"><table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;"><tr><td align="center" style="padding:0 0 28px 0;"><img src="${LOGO}" width="150" alt="Eli Nascimento" style="display:block;width:150px;"></td></tr><tr><td style="background:#12163A;border-radius:6px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="height:32px;">&nbsp;</td></tr><tr><td class="eyebrow">${d.semana ? 'Week ' + esc(d.semana) + ' &middot; ' : ''}From Eli&#39;s own camera</td></tr><tr><td><h1 class="headline">${esc(d.headline)}</h1></td></tr><tr><td><p class="body-text">Hi there,</p>${paras(d.corpo)}</td></tr>${cit ? `<tr><td><blockquote class="quote">&ldquo;${esc(cit)}&rdquo;</blockquote></td></tr>` : ''}<tr><td>${paras(d.fechamento)}</td></tr>${cta}<tr><td><p class="sign-off">&mdash; Eli</p></td></tr></table></td></tr><tr><td class="footer-text">Copyright &copy; ${new Date().getFullYear()} Eli Nascimento. All rights reserved.<br>Our mailing address is: 825 N 54th st, Chandler, AZ 85226<br>You are receiving this because you are on Eli&#39;s list. <a href="#">Unsubscribe</a>.</td></tr></table></td></tr></table></body></html>`;
+}
+
+// ====== Toast ======
+function toast(msg, tipo) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + (tipo || ''); t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// ====== Início ======
+(function () {
+  const salvo = localStorage.getItem('eli-painel') || sessionStorage.getItem('eli-painel');
+  if (salvo) { try { state.cred = JSON.parse(salvo); iniciar(); } catch { sair(); } }
+  window.addEventListener('beforeunload', (e) => { if (state.editando && Object.keys(mudancas()).length) { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
+</body>
+</html>
