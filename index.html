@@ -231,6 +231,8 @@ const STATUS = ['Não avaliado', 'Na fila', 'Copy em produção', 'Copy pronta',
 const COR_STATUS = { 'Na fila': 'roxo', 'Copy em produção': 'amarelo', 'Copy pronta': 'azul', 'Aprovado': 'verde', 'Agendado': 'verde', 'Enviando': 'amarelo', 'Enviado': 'verde', 'Erro no envio': 'vermelho', 'Descartado': 'vermelho' };
 const LIMITES = { assunto: 45, preheader: 90, headline: 40, abaixo: 50 };
 const ABERTOS = ['Copy em produção', 'Copy pronta', 'Aprovado', 'Agendado', 'Enviando', 'Erro no envio'];
+// true = o painel mostra só vídeos com Elegível = Sim (Talvez, Não e sem avaliação ficam ocultos, mas seguem na planilha)
+const SO_SIM = true;
 
 // ====== Estado ======
 const state = {
@@ -336,7 +338,7 @@ const hojeAZ = () => new Date(Date.now() - 7 * 3600e3).toISOString().slice(0, 10
 
 // ====== Grupos ======
 function grupos() {
-  const L = state.linhas;
+  const L = SO_SIM ? state.linhas.filter((l) => l.elegivel === 'Sim') : state.linhas;
   const programados = L.filter((l) => ABERTOS.includes(l.status) && (l.semana || l.data))
     .sort((a, b) => (Number(a.semana) || 999) - (Number(b.semana) || 999) || isoDe(a.data).localeCompare(isoDe(b.data)));
   const fila = L.filter((l) => l.elegivel === 'Sim' && (l.status === 'Na fila' || l.status === '' || l.status === 'Não avaliado'))
@@ -362,13 +364,13 @@ function render() {
     programados: 'E-mails com texto pronto e semana definida. Clique para revisar, editar ou descartar antes do envio.',
     fila: 'Vídeos aprovados para a campanha que ainda não têm e-mail. Todo domingo a IA escreve o próximo, por ordem de prioridade.',
     enviados: 'Histórico do que já saiu.',
-    todos: 'Todos os vídeos coletados do Instagram. Marque “Elegível = Sim” para colocar um vídeo na fila.'
+    todos: SO_SIM ? 'Todos os vídeos aprovados para a campanha (Elegível = Sim).' : 'Todos os vídeos coletados do Instagram. Marque “Elegível = Sim” para colocar um vídeo na fila.'
   };
   $('#ajuda').textContent = ajudas[state.aba];
 
   let itens = g[state.aba];
   if (state.aba === 'todos') {
-    if (state.filtro !== 'Todos') itens = itens.filter((l) => (state.filtro === 'Sem avaliação' ? !l.elegivel : l.elegivel === state.filtro));
+    if (!SO_SIM && state.filtro !== 'Todos') itens = itens.filter((l) => (state.filtro === 'Sem avaliação' ? !l.elegivel : l.elegivel === state.filtro));
     if (state.busca) {
       const q = state.busca.toLowerCase();
       itens = itens.filter((l) => [l.legenda, l.assunto, l.tema, l.headline, l.post].join(' ').toLowerCase().includes(q));
@@ -419,7 +421,7 @@ function renderFiltros() {
   if (f.dataset.pronto) return;
   f.dataset.pronto = '1';
   f.innerHTML = `<input class="input" type="search" id="busca" placeholder="Buscar por legenda, tema, assunto…" aria-label="Buscar">` +
-    ['Sim', 'Talvez', 'Não', 'Sem avaliação', 'Todos'].map((x) => `<button class="chip" data-filtro="${x}" aria-pressed="${state.filtro === x}">${x}</button>`).join('');
+    (SO_SIM ? [] : ['Sim', 'Talvez', 'Não', 'Sem avaliação', 'Todos']).map((x) => `<button class="chip" data-filtro="${x}" aria-pressed="${state.filtro === x}">${x}</button>`).join('');
   let t;
   $('#busca').value = state.busca;
   $('#busca').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { state.busca = e.target.value.trim(); state.limite = 60; render(); }, 200); });
